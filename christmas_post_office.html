@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冬日郵局｜Christmas Post Office</title>
+<style>
+:root{--ink:#273c38;--red:#c65345;--cream:#fff8e9;--paper:#f3e8d3;--green:#55796a;--gold:#d4a64e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background-color:#e8dfcc;background-image:radial-gradient(#b6a98e 0.7px,transparent .7px);background-size:13px 13px}
+.wrap{width:min(1080px,94vw);margin:auto;padding:28px 0 34px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:15px}
+.logo{font-family:Georgia,serif;font-size:20px;font-weight:bold;letter-spacing:.06em}
+.logo small{display:block;font:700 10px sans-serif;letter-spacing:.25em;color:var(--red);margin-top:4px}
+.stamp{width:66px;height:66px;border:2px dashed var(--red);border-radius:50%;display:grid;place-items:center;color:var(--red);font-size:27px;transform:rotate(9deg)}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;margin-top:25px}
+.paper{background:var(--cream);border:1px solid #d8cbb1;box-shadow:5px 6px 0 #cfc1a6;position:relative}
+.main{padding:clamp(22px,4vw,42px);overflow:hidden}
+.main:before,.main:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#e8dfcc;top:50%;left:-8px;box-shadow:0 -210px 0 #e8dfcc,0 210px 0 #e8dfcc}
+.main:after{left:auto;right:-8px}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.22em;color:var(--red)}
+h1{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(34px,5vw,55px);line-height:1.12;margin:13px 0;color:var(--ink)}
+h1 em{font-style:normal;color:var(--red)}
+.desc{max-width:430px;color:#697771;font-size:14px;line-height:1.9}
+.divider{border:0;border-top:1px dashed #c9baa0;margin:23px 0}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.unit{text-align:center;border:1px solid #d9cbb1;padding:13px 3px;background:#fffdf7}
+.unit b{display:block;font:700 clamp(23px,3.5vw,34px) Georgia,serif;color:var(--red);font-variant-numeric:tabular-nums}
+.unit small{font-size:10px;color:#7b887f;letter-spacing:.1em}
+.buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:23px}
+button{border:0;padding:12px 17px;font-weight:800;cursor:pointer;transition:.15s;font-size:13px}
+button:hover{transform:translateY(-2px)}
+.primary{background:var(--red);color:white;box-shadow:3px 3px 0 #8f3e35}
+.secondary{background:#e7ddc8;color:var(--ink);border:1px solid #cbbda3}
+.side{padding:25px}
+.side h2{font:700 23px Georgia,"Noto Serif TC",serif;margin:0}
+.sub{font-size:12px;color:#7a887f;line-height:1.7;margin:8px 0 17px}
+.scorebox{background:#e9efdf;border:1px solid #c9d5c4;padding:17px;display:flex;justify-content:space-between;align-items:center}
+.scorebox small{display:block;color:#6f8174;font-size:10px;letter-spacing:.16em}
+#score{font:700 39px Georgia,serif;color:var(--green)}
+#status{font-size:11px;color:var(--red);font-weight:800}
+.rule-title{font-size:11px;letter-spacing:.18em;color:#8b7960;font-weight:900;margin:22px 0 12px}
+.rules{display:grid;gap:10px}
+.rule{display:flex;align-items:center;gap:10px;font-size:13px}
+.symbol{width:34px;height:34px;display:grid;place-items:center;background:#f1e6d2;border-radius:50%;font-size:19px}
+.rule strong{margin-left:auto;color:var(--green)}
+.note{margin-top:22px;padding:13px 14px;border-left:3px solid var(--gold);background:#f4eddd;font-size:12px;line-height:1.8;color:#65766d}
+.bottom{display:flex;justify-content:space-between;gap:12px;margin-top:24px;color:#7c887c;font-size:10px;letter-spacing:.13em}
+#field{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.drop{position:absolute;top:-65px;pointer-events:auto;cursor:crosshair;user-select:none;filter:drop-shadow(2px 3px 1px #0002);animation:drop linear forwards}
+@keyframes drop{to{transform:translateY(calc(100vh + 100px)) rotate(300deg)}}
+.drop.caught{animation:catch .2s ease-out forwards;pointer-events:none}
+@keyframes catch{to{opacity:0;transform:scale(1.7) rotate(20deg)}}
+#toast{position:fixed;z-index:9;top:16px;left:50%;transform:translate(-50%,-15px);opacity:0;background:var(--green);color:white;padding:9px 17px;font-size:13px;font-weight:bold;transition:.2s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.side{padding:22px}.main{min-height:390px}.bottom{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="field"></div><div id="toast">收集成功！</div>
+<div class="wrap">
+<header class="top">
+  <div class="logo">THE WINTER POST OFFICE<small>聖誕限定・冬日郵局</small></div>
+  <div class="stamp" aria-label="聖誕郵戳">✉</div>
+</header>
+<div class="layout">
+<section class="paper main">
+  <div class="kicker">A LETTER FROM THE NORTH POLE</div>
+  <h1>把冬天的<br><em>祝福收進口袋。</em></h1>
+  <p class="desc">北極郵局寄來了一場小小的雪。聖誕倒數正在進行，移動滑鼠收集飄落的祝福，讓這個冬天多一點驚喜。</p>
+  <hr class="divider">
+  <div class="count" aria-label="聖誕節倒數">
+    <div class="unit"><b id="days">000</b><small>天 DAYS</small></div>
+    <div class="unit"><b id="hours">00</b><small>時 HRS</small></div>
+    <div class="unit"><b id="mins">00</b><small>分 MIN</small></div>
+    <div class="unit"><b id="secs">00</b><small>秒 SEC</small></div>
+  </div>
+  <div class="buttons">
+    <button class="primary" id="start">開始收集　→</button>
+    <button class="secondary" id="pause">暫停</button>
+    <button class="secondary" id="reset">重新來過 ↻</button>
+  </div>
+</section>
+<aside class="paper side">
+  <h2>郵差的冬日任務</h2>
+  <p class="sub">接住從天空寄來的信物，累積你的祝福點數。</p>
+  <div class="scorebox">
+    <div><small>COLLECTED POINTS</small><div id="score">0000</div></div>
+    <div id="status">● 等待出發</div>
+  </div>
+  <div class="rule-title">收集指南 / FIELD GUIDE</div>
+  <div class="rules">
+    <div class="rule"><span class="symbol">🔔</span>金色鈴鐺<strong>+10</strong></div>
+    <div class="rule"><span class="symbol">❄️</span>冰晶雪花<strong>+20</strong></div>
+    <div class="rule"><span class="symbol">💌</span>祝福信封<strong>+30</strong></div>
+    <div class="rule"><span class="symbol">🧦</span>調皮襪子<strong>−15</strong></div>
+  </div>
+  <div class="note">小提醒：遊戲開始後，將滑鼠移到飄落的物品上即可收集，不需要點擊。碰到調皮襪子會扣分，試著拿到高分吧！</div>
+</aside>
+</div>
+<div class="bottom"><span>✦ NORTH POLE MAIL SERVICE</span><span>MADE WITH A LITTLE WINTER MAGIC · 2026</span></div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  // Countdown to the next Christmas Day.
+  function countdown(){
+    const now=new Date(); let target=new Date(now.getFullYear(),11,25);
+    if(now>=target) target=new Date(now.getFullYear()+1,11,25);
+    let ms=target-now;
+    const d=Math.floor(ms/86400000); ms%=86400000;
+    const h=Math.floor(ms/3600000); ms%=3600000;
+    const m=Math.floor(ms/60000); ms%=60000;
+    const s=Math.floor(ms/1000);
+    $('days').textContent=String(d).padStart(3,'0');
+    $('hours').textContent=String(h).padStart(2,'0');
+    $('mins').textContent=String(m).padStart(2,'0');
+    $('secs').textContent=String(s).padStart(2,'0');
+  }
+  countdown(); setInterval(countdown,1000);
+
+  const field=$('field'), scoreNode=$('score'), status=$('status'), toast=$('toast');
+  const prizes=[['🔔',10],['❄️',20],['💌',30],['🧦',-15]];
+  let score=0, state='idle', timer=null, toastTimer=null;
+
+  function say(text,negative=false){
+    toast.textContent=text;
+    toast.style.background=negative?'#b94e45':'#55796a';
+    toast.classList.add('show'); clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>toast.classList.remove('show'),650);
+  }
+  function setStatus(text){status.textContent=text;}
+  function renderScore(){scoreNode.textContent=String(score).padStart(4,'0');}
+  function spawn(){
+    if(state!=='running') return;
+    const [symbol,value]=prizes[Math.floor(Math.random()*prizes.length)];
+    const el=document.createElement('span');
+    el.className='drop'; el.textContent=symbol; el.dataset.value=String(value);
+    el.style.left=(4+Math.random()*90)+'vw';
+    el.style.fontSize=(27+Math.random()*13)+'px';
+    el.style.animationDuration=(4.5+Math.random()*2.5)+'s';
+    el.addEventListener('pointerenter',()=>{
+      if(state!=='running'||el.classList.contains('caught')) return;
+      const n=Number(el.dataset.value); score=Math.max(0,score+n); renderScore();
+      el.classList.add('caught');
+      say(n>0?'+'+n+' 點祝福！':'襪子搗蛋，−15 分',n<0);
+      setTimeout(()=>el.remove(),220);
+    });
+    el.addEventListener('animationend',()=>el.remove());
+    field.appendChild(el);
+  }
+  function start(){
+    if(state==='running') return;
+    state='running'; setStatus('● 正在收集'); clearInterval(timer);
+    field.querySelectorAll('.drop').forEach(el=>el.style.animationPlayState='running');
+    spawn(); timer=setInterval(spawn,760);
+  }
+  function pause(){
+    if(state!=='running') return;
+    state='paused'; clearInterval(timer);
+    field.querySelectorAll('.drop').forEach(el=>el.style.animationPlayState='paused');
+    setStatus('Ⅱ 已暫停');
+  }
+  function reset(){
+    state='idle'; clearInterval(timer); field.replaceChildren();
+    score=0; renderScore(); setStatus('● 等待出發');
+  }
+  $('start').addEventListener('click',start);
+  $('pause').addEventListener('click',pause);
+  $('reset').addEventListener('click',reset);
+})();
+</script>
+</body>
+</html>
